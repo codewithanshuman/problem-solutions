@@ -6,18 +6,21 @@ struct P { D x, y; };
 
 D dist(P a, P b) { return sqrtl((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)); }
 
-const D EPS = 1e-12L;
+const D EPS = 1e-10L;  
+const D TOL = 1e-11L;  
 
 bool inAll(P p, P c[3], D r[3]) {
     for (int i = 0; i < 3; i++)
-        if (dist(p, c[i]) > r[i] + EPS) return false;
+        if (dist(p, c[i]) > r[i] + TOL) return false;
     return true;
 }
 
-bool feasible(P c[3], D r[3]) {
-    for (int i = 0; i < 3; i++)
-        if (r[i] < -EPS) return false;
-    for (int i = 0; i < 3; i++) r[i] = max(r[i], (D)0);
+bool feasible(P c[3], D rr[3]) {
+    D r[3];
+    for (int i = 0; i < 3; i++) {
+        if (rr[i] < -EPS) return false;
+        r[i] = max(rr[i], (D)0) + EPS;
+    }
 
     for (int i = 0; i < 3; i++)
         if (inAll(c[i], c, r)) return true;
@@ -25,9 +28,9 @@ bool feasible(P c[3], D r[3]) {
     for (int i = 0; i < 3; i++)
         for (int j = i + 1; j < 3; j++) {
             D d = dist(c[i], c[j]);
-            if (d < EPS) continue;
-            if (d > r[i] + r[j] + EPS) return false;
-            if (d < fabsl(r[i] - r[j]) - EPS) continue;
+            if (d < 1e-12L) continue;
+            if (d > r[i] + r[j]) return false;
+            if (d < fabsl(r[i] - r[j])) continue;
             D a = (r[i] * r[i] - r[j] * r[j] + d * d) / (2 * d);
             D h2 = r[i] * r[i] - a * a;
             D h = h2 > 0 ? sqrtl(h2) : 0;
@@ -52,7 +55,7 @@ int main() {
     D T1 = dist(C, S) + dist(S, H) + t1;
     D T2 = dist(C, H) + t2;
 
-    if (dist(C, S) + dist(S, H) <= T2 + EPS) {
+    if (dist(C, S) + dist(S, H) <= T2 + 1e-12L) {
         printf("%.10f\n", (double)min(T1, T2));
         return 0;
     }
