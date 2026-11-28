@@ -1,16 +1,16 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-typedef double D;
+typedef long double D;
 struct P { D x, y; };
 
-D dist(P a, P b) { return hypot(a.x - b.x, a.y - b.y); }
+D dist(P a, P b) { return sqrtl((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)); }
 
-const D EPS = 1e-9;
+const D EPS = 1e-12L;
 
 bool inAll(P p, P c[3], D r[3]) {
     for (int i = 0; i < 3; i++)
-        if (dist(p, c[i]) > r[i] + 1e-8) return false;
+        if (dist(p, c[i]) > r[i] + EPS) return false;
     return true;
 }
 
@@ -26,11 +26,11 @@ bool feasible(P c[3], D r[3]) {
         for (int j = i + 1; j < 3; j++) {
             D d = dist(c[i], c[j]);
             if (d < EPS) continue;
-            if (d > r[i] + r[j] + 1e-8) return false;
-            if (d < fabs(r[i] - r[j]) - 1e-8) continue;
+            if (d > r[i] + r[j] + EPS) return false;
+            if (d < fabsl(r[i] - r[j]) - EPS) continue;
             D a = (r[i] * r[i] - r[j] * r[j] + d * d) / (2 * d);
             D h2 = r[i] * r[i] - a * a;
-            D h = h2 > 0 ? sqrt(h2) : 0;
+            D h = h2 > 0 ? sqrtl(h2) : 0;
             D ux = (c[j].x - c[i].x) / d, uy = (c[j].y - c[i].y) / d;
             P m = {c[i].x + ux * a, c[i].y + uy * a};
             P p1 = {m.x - uy * h, m.y + ux * h};
@@ -41,18 +41,19 @@ bool feasible(P c[3], D r[3]) {
 }
 
 int main() {
-    D t1, t2;
-    P C, H, S;
-    scanf("%lf %lf", &t1, &t2);
-    scanf("%lf %lf", &C.x, &C.y);
-    scanf("%lf %lf", &H.x, &H.y);
-    scanf("%lf %lf", &S.x, &S.y);
+    double a1, a2, b1, b2, c1, c2, d1, d2;
+    scanf("%lf %lf", &a1, &a2);
+    scanf("%lf %lf", &b1, &b2);
+    scanf("%lf %lf", &c1, &c2);
+    scanf("%lf %lf", &d1, &d2);
+    D t1 = a1, t2 = a2;
+    P C = {b1, b2}, H = {c1, c2}, S = {d1, d2};
 
     D T1 = dist(C, S) + dist(S, H) + t1;
     D T2 = dist(C, H) + t2;
 
     if (dist(C, S) + dist(S, H) <= T2 + EPS) {
-        printf("%.10f\n", min(T1, T2));
+        printf("%.10f\n", (double)min(T1, T2));
         return 0;
     }
 
@@ -64,6 +65,6 @@ int main() {
         if (feasible(c, r)) lo = L;
         else hi = L;
     }
-    printf("%.10f\n", lo);
+    printf("%.10f\n", (double)lo);
     return 0;
 }
