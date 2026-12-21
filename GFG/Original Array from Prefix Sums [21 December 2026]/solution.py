@@ -1,0 +1,3 @@
+class Solution:
+    def decodeArray(self, presum: list[int]) -> list[int]:
+        return [presum[0]] + [presum[i] - presum[i - 1] for i in range(1, len(presum))]
